@@ -1,13 +1,10 @@
 name: Build Roblox place
-
 on:
   push:
     branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -17,12 +14,17 @@ jobs:
       - name: Install Rojo
         uses: rojo-rbx/setup-rojo@v1
         with:
-          version: "7.4.4"
-      - name: Build RBXLX
+          version: "7.7.1"
+      - name: Build editable place
         run: rojo build default.project.json -o ThrowFoodForAnimals.rbxlx
-      - name: Upload place file
+      - name: Build binary place
+        run: rojo build default.project.json -o ThrowFoodForAnimals.rbxl
+      - name: Upload place files
         uses: actions/upload-artifact@v4
         with:
-          name: ThrowFoodForAnimals-RBXLX
-          path: ThrowFoodForAnimals.rbxlx
+          name: ThrowFoodForAnimals-Place-Files
+          path: |
+            ThrowFoodForAnimals.rbxlx
+            ThrowFoodForAnimals.rbxl
           if-no-files-found: error
+          retention-days: 30
