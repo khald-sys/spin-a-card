@@ -26,7 +26,7 @@ local rewards={15,35,80,180,500}
 C.Animals={}
 for s,name in ipairs(species) do
  for r,rarity in ipairs(rarities) do
-  local zone=math.clamp(math.ceil((s-1)/3)+1,1,13)
+  local zone=math.clamp(math.ceil(s*13/#species),1,13)
   local base=rarityColors[r]
   local tint=Color3.new(math.clamp(base.R+(s%3)*.035,0,1),math.clamp(base.G+(s%4)*.025,0,1),math.clamp(base.B+(s%5)*.02,0,1))
   table.insert(C.Animals,{Name=rarity.." "..name,Color=tint,Rarity=rarity,Reward=rewards[r]*zone,FoodLevel=r,Zone=zone,Scale=1+(r-1)*.12})
