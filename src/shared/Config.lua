@@ -12,11 +12,11 @@ local foodColors={
  Color3.fromRGB(100,220,210),Color3.fromRGB(180,240,100),Color3.fromRGB(80,210,120),Color3.fromRGB(255,235,150)}
 C.Foods={}
 for i,n in ipairs(foodNames) do C.Foods[i]={Name=n,Color=foodColors[i],Multiplier=1+(i-1)*.075,Cost=math.max(3,(i-1)*8+5)} end
-local zoneNames={"Meadow","Forest","Desert","Snow Valley","Candy Hills","Jungle","Volcano","Ocean Cove","Sky Islands","Crystal Cave","Moon Garden","Dragon Peaks","Rainbow World"}
+local zoneNames={"Forest","Savanna","Desert","Jungle","Ocean","Mountains","Taiga","Winter","Prehistoric Forest","Deep Waters","Hell","Ancient Ruins","Mythical Paradise","Shadow Realm","Harvest Fields"}
 local zoneColors={
- Color3.fromRGB(95,190,95),Color3.fromRGB(50,145,80),Color3.fromRGB(220,180,95),Color3.fromRGB(190,220,245),
- Color3.fromRGB(245,145,190),Color3.fromRGB(65,155,100),Color3.fromRGB(190,75,45),Color3.fromRGB(60,160,190),
- Color3.fromRGB(135,175,235),Color3.fromRGB(125,95,190),Color3.fromRGB(70,85,155),Color3.fromRGB(180,90,65),Color3.fromRGB(225,115,200)}
+ Color3.fromRGB(70,145,75),Color3.fromRGB(170,165,85),Color3.fromRGB(220,175,105),Color3.fromRGB(55,135,75),Color3.fromRGB(55,145,175),
+ Color3.fromRGB(115,120,130),Color3.fromRGB(70,120,90),Color3.fromRGB(205,225,240),Color3.fromRGB(75,115,65),Color3.fromRGB(35,105,145),
+ Color3.fromRGB(115,65,60),Color3.fromRGB(145,125,95),Color3.fromRGB(105,95,165),Color3.fromRGB(65,55,95),Color3.fromRGB(180,145,75)}
 C.Zones={}
 for i,n in ipairs(zoneNames) do C.Zones[i]={Name=n,Color=zoneColors[i],Cost=i==1 and 0 or math.floor(180*(1.85^(i-2)))} end
 local species={"Bunny","Fox","Panda","Tiger","Bear","Deer","Cat","Dog","Koala","Penguin","Monkey","Elephant","Giraffe","Lion","Wolf","Frog","Turtle","Owl","Parrot","Zebra","Horse","Hedgehog","Raccoon","Otter","Crocodile","Flamingo","Peacock","Llama","Kangaroo","Sloth","Dolphin","Unicorn","Phoenix","Dragon"}
