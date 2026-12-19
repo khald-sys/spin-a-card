@@ -1,0 +1,28 @@
+name: Build Roblox place
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Rojo
+        uses: rojo-rbx/setup-rojo@v1
+        with:
+          version: "7.4.4"
+      - name: Build RBXLX
+        run: rojo build default.project.json -o ThrowFoodForAnimals.rbxlx
+      - name: Upload place file
+        uses: actions/upload-artifact@v4
+        with:
+          name: ThrowFoodForAnimals-RBXLX
+          path: ThrowFoodForAnimals.rbxlx
+          if-no-files-found: error
