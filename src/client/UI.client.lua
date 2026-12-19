@@ -66,6 +66,7 @@ throwButton.Activated:Connect(function()
 end)
 upgradeButton.Activated:Connect(function() R.UpgradePower:FireServer() end)
 R.Notice.OnClientEvent:Connect(showNotice)
+R.HatchEgg.OnClientEvent:Connect(function(action,eggName) if action=="Prompt" then R.HatchEgg:FireServer(eggName) end end)
 task.spawn(function()
  local ls=P:WaitForChild("leaderstats"); local coins=ls:WaitForChild("Coins"); local rebirths=ls:WaitForChild("Rebirths"); local power=P:WaitForChild("ThrowPower")
  local function update() stats.Text="COINS  "..coins.Value.."\nPOWER  "..power.Value.."\nREBIRTHS  "..rebirths.Value end
