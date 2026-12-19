@@ -16,29 +16,75 @@ local function part(parent,n,size,pos,color,anchored,material)
  local p=Instance.new("Part"); p.Name=n; p.Size=size; p.Position=pos; p.Color=color; p.Anchored=anchored~=false; p.TopSurface=Enum.SurfaceType.Smooth; p.BottomSurface=Enum.SurfaceType.Smooth; p.Material=material or Enum.Material.SmoothPlastic; p.Parent=parent; return p
 end
 local function makeMap()
- part(workspace,"MainIsland",Vector3.new(145,5,145),Vector3.new(0,-3,0),Color3.fromRGB(89,174,94),true,Enum.Material.Grass)
- part(workspace,"CentralPath",Vector3.new(18,.4,100),Vector3.new(0,0,25),Color3.fromRGB(211,188,140),true,Enum.Material.Sand)
- local spawn=Instance.new("SpawnLocation"); spawn.Name="PlayerSpawn"; spawn.Size=Vector3.new(9,1,9); spawn.Position=Vector3.new(0,1,55); spawn.Anchored=true; spawn.Neutral=true; spawn.Parent=workspace
- for i,z in ipairs(C.Zones) do
-  local x=(i-1)*155-930
-  local model=Instance.new("Model"); model.Name="Zone"..i; model:SetAttribute("ZoneIndex",i); model:SetAttribute("Cost",z.Cost); model.Parent=zoneFolder
-  local ground=part(model,"Ground",Vector3.new(118,5,118),Vector3.new(x,-3,-100),z.Color,true,Enum.Material.Grass)
-  local sign=part(model,"Sign",Vector3.new(22,12,1),Vector3.new(x,7,-158),Color3.fromRGB(40,50,65),true)
+ -- Central hub: player plots, food shop, sell stall and training area.
+ part(workspace,"MainHub",Vector3.new(230,5,170),Vector3.new(0,-3,85),Color3.fromRGB(105,190,105),true,Enum.Material.Grass)
+ local spawn=Instance.new("SpawnLocation"); spawn.Name="PlayerSpawn"; spawn.Size=Vector3.new(10,1,10); spawn.Position=Vector3.new(0,1,135); spawn.Anchored=true; spawn.Neutral=true; spawn.Parent=workspace
+ local function stand(name,pos,color,labelText)
+  local model=Instance.new("Model"); model.Name=name; model.Parent=workspace
+  part(model,"Base",Vector3.new(15,2,12),pos,color,true,Enum.Material.SmoothPlastic)
+  local roof=part(model,"Roof",Vector3.new(16,1,13),pos+Vector3.new(0,8,0),color,true,Enum.Material.SmoothPlastic)
+  local postColor=Color3.fromRGB(245,235,210)
+  for _,x in ipairs({-6.5,6.5}) do for _,z in ipairs({-5,5}) do part(model,"Post",Vector3.new(1,8,1),pos+Vector3.new(x,4,z),postColor,true) end end
+  local sign=part(model,"Sign",Vector3.new(11,3,.6),pos+Vector3.new(0,5,-5.7),Color3.fromRGB(35,45,58),true)
+  local gui2=Instance.new("SurfaceGui"); gui2.Face=Enum.NormalId.Front; gui2.Parent=sign
+  local txt=Instance.new("TextLabel"); txt.Size=UDim2.fromScale(1,1); txt.BackgroundTransparency=1; txt.Text=labelText; txt.TextColor3=Color3.new(1,1,1); txt.TextScaled=true; txt.Font=Enum.Font.GothamBold; txt.Parent=gui2
+ end
+ stand("FoodShop",Vector3.new(-78,1,40),Color3.fromRGB(65,145,220),"FOOD SHOP")
+ stand("SellStand",Vector3.new(78,1,40),Color3.fromRGB(220,75,75),"SELL")
+ stand("TrainingStand",Vector3.new(0,1,25),Color3.fromRGB(65,175,105),"TRAIN POWER")
+ -- Player plot row facing the central courtyard.
+ for plot=1,5 do
+  local px=-88+(plot-1)*44
+  local m=Instance.new("Model"); m.Name="PlayerPlot"..plot; m.Parent=workspace
+  part(m,"PlotFloor",Vector3.new(38,2,42),Vector3.new(px,-.5,105),Color3.fromRGB(205,190,145),true,Enum.Material.WoodPlanks)
+  for _,dx in ipairs({-17,17}) do for _,dz in ipairs({-19,19}) do
+   part(m,"FencePost",Vector3.new(1.2,5,1.2),Vector3.new(px+dx,2,105+dz),Color3.fromRGB(130,90,55),true,Enum.Material.Wood)
+  end end
+  for slot=1,6 do
+   local sx=px-12+((slot-1)%3)*12; local sz=95+math.floor((slot-1)/3)*17
+   part(m,"AnimalPen",Vector3.new(10,.5,13),Vector3.new(sx,.8,sz),Color3.fromRGB(125,170,100),true,Enum.Material.Grass)
+  end
+  local sign=part(m,"PlotSign",Vector3.new(12,5,1),Vector3.new(px,4,83),Color3.fromRGB(65,75,85),true)
   local sg=Instance.new("SurfaceGui"); sg.Face=Enum.NormalId.Front; sg.Parent=sign
-  local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.TextColor3=Color3.new(1,1,1); label.TextScaled=true; label.Font=Enum.Font.GothamBold; label.Text=z.Name.."\n"..(z.Cost==0 and "FREE" or (tostring(z.Cost).." coins")); label.Parent=sg
-  local portal=part(workspace,"Portal_"..i,Vector3.new(9,1,9),Vector3.new(((i-1)%5-2)*18,1,22+math.floor((i-1)/5)*15),z.Color,true,Enum.Material.Neon)
-  local prompt=Instance.new("ProximityPrompt"); prompt.ActionText="Travel / Unlock"; prompt.ObjectText=z.Name; prompt.HoldDuration=.4; prompt.Parent=portal
-  prompt.Triggered:Connect(function(p)
-   local data=p:FindFirstChild("GameData"); local ls=p:FindFirstChild("leaderstats"); if not data or not ls then return end
-   local unlocked=data:FindFirstChild("Zone"..i)
-   if not unlocked then return end
-   if not unlocked.Value then
-    if i>1 then local prev=data:FindFirstChild("Zone"..(i-1)); if not prev or not prev.Value then notice:FireClient(p,"Unlock the previous zone first"); return end end
-    if ls.Coins.Value<z.Cost then notice:FireClient(p,"You need "..z.Cost.." coins"); return end
-    ls.Coins.Value-=z.Cost; unlocked.Value=true; notice:FireClient(p,"Unlocked "..z.Name.."!")
+  local tl=Instance.new("TextLabel"); tl.Size=UDim2.fromScale(1,1); tl.BackgroundTransparency=1; tl.Text="PLAYER "..plot; tl.TextColor3=Color3.new(1,1,1); tl.TextScaled=true; tl.Font=Enum.Font.GothamBold; tl.Parent=sg
+ end
+ -- Long throwing runway with biomes arranged one after another.
+ part(workspace,"ThrowingRunway",Vector3.new(22,1,2550),Vector3.new(0,-.2,-1120),Color3.fromRGB(215,195,150),true,Enum.Material.Sand)
+ local biomeColors={
+  Color3.fromRGB(70,145,75),Color3.fromRGB(170,165,85),Color3.fromRGB(220,175,105),
+  Color3.fromRGB(55,135,75),Color3.fromRGB(55,145,175),Color3.fromRGB(115,120,130),
+  Color3.fromRGB(70,120,90),Color3.fromRGB(205,225,240),Color3.fromRGB(75,115,65),
+  Color3.fromRGB(35,105,145),Color3.fromRGB(115,65,60),Color3.fromRGB(145,125,95),
+  Color3.fromRGB(105,95,165),Color3.fromRGB(65,55,95),Color3.fromRGB(180,145,75)
+ }
+ for i,z in ipairs(C.Zones) do
+  local centerZ=-120-(i-1)*165
+  local model=Instance.new("Model"); model.Name="Biome_"..i; model:SetAttribute("ZoneIndex",i); model.Parent=zoneFolder
+  part(model,"BiomeGround",Vector3.new(150,4,165),Vector3.new(0,-2,centerZ),biomeColors[i] or z.Color,true,Enum.Material.Grass)
+  local sign=part(model,"BiomeSign",Vector3.new(26,12,2),Vector3.new(0,7,centerZ-72),Color3.fromRGB(40,50,65),true)
+  local sg=Instance.new("SurfaceGui"); sg.Face=Enum.NormalId.Front; sg.Parent=sign
+  local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.Text=z.Name; label.TextColor3=Color3.new(1,1,1); label.TextScaled=true; label.Font=Enum.Font.GothamBold; label.Parent=sg
+  -- Simple themed scenery around the edges, keeping the runway clear.
+  for n=1,14 do
+   local side=(n%2==0) and 1 or -1
+   local px=side*math.random(48,66); local pz=centerZ+math.random(-65,65)
+   if i==3 then
+    part(model,"Cactus",Vector3.new(2,math.random(7,12),2),Vector3.new(px,3,pz),Color3.fromRGB(45,145,70),true,Enum.Material.SmoothPlastic)
+   elseif i==8 then
+    local snow=part(model,"SnowRock",Vector3.new(math.random(5,9),math.random(3,6),math.random(5,9)),Vector3.new(px,1,pz),Color3.fromRGB(225,235,245),true,Enum.Material.Snow); snow.Shape=Enum.PartType.Ball
+   elseif i==5 or i==10 then
+    local rock=part(model,"CoralRock",Vector3.new(5,4,5),Vector3.new(px,1,pz),Color3.fromRGB(80,175,185),true,Enum.Material.SmoothPlastic); rock.Shape=Enum.PartType.Ball
+   else
+    part(model,"TreeTrunk",Vector3.new(2,9,2),Vector3.new(px,3,pz),Color3.fromRGB(105,75,45),true,Enum.Material.Wood)
+    local crown=part(model,"TreeTop",Vector3.new(10,10,10),Vector3.new(px,10,pz),i==2 and Color3.fromRGB(185,165,75) or Color3.fromRGB(55,145,75),true,Enum.Material.Grass); crown.Shape=Enum.PartType.Ball
    end
-   local char=p.Character; local root=char and char:FindFirstChild("HumanoidRootPart"); if root then root.CFrame=CFrame.new(ground.Position+Vector3.new(0,5,0)) end
-  end)
+  end
+ end
+ -- Training bars visible in the hub.
+ for bar=1,3 do
+  local x=-14+(bar-1)*14
+  part(workspace,"PullupBar",Vector3.new(1,8,1),Vector3.new(x,4,8),Color3.fromRGB(55,55,65),true,Enum.Material.Metal)
+  part(workspace,"PullupBarTop",Vector3.new(9,1,1),Vector3.new(x+4,8,8),Color3.fromRGB(55,55,65),true,Enum.Material.Metal)
  end
 end
 makeMap()
@@ -48,8 +94,8 @@ local function addPet(p,name)
 end
 local function spawnAnimal(d,index)
  local zi=d.Zone
- local x=(zi-1)*155-930+math.random(-42,42)
- local zz=-100+math.random(-42,42)
+ local x=math.random(-42,42)
+ local zz=-120-(zi-1)*165+math.random(-58,58)
  local sc=d.Scale
  local m=Instance.new("Model"); m.Name=d.Name
  m:SetAttribute("AnimalName",d.Name); m:SetAttribute("Reward",d.Reward); m:SetAttribute("Rarity",d.Rarity); m:SetAttribute("FoodLevel",d.FoodLevel)
