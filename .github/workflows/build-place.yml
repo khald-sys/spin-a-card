@@ -11,20 +11,16 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
       - name: Install Rojo
-        uses: rojo-rbx/setup-rojo@v1
-        with:
-          version: "7.7.1"
+        run: cargo install rojo --version 7.5.1 --locked
       - name: Build editable place
         run: rojo build default.project.json -o ThrowFoodForAnimals.rbxlx
-      - name: Build binary place
-        run: rojo build default.project.json -o ThrowFoodForAnimals.rbxl
-      - name: Upload place files
+      - name: Upload place file
         uses: actions/upload-artifact@v4
         with:
           name: ThrowFoodForAnimals-Place-Files
-          path: |
-            ThrowFoodForAnimals.rbxlx
-            ThrowFoodForAnimals.rbxl
+          path: ThrowFoodForAnimals.rbxlx
           if-no-files-found: error
           retention-days: 30
