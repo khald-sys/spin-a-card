@@ -64,6 +64,7 @@ local function spawnAnimal(d,index)
  body.Touched:Connect(function(hit)
   if taken or not hit or not hit:IsDescendantOf(foodFolder) then return end
   local ownerId=hit:GetAttribute("OwnerUserId"); local p=ownerId and Players:GetPlayerByUserId(ownerId)
+  if (hit:GetAttribute("FoodLevel") or 1)<d.FoodLevel then if p then notice:FireClient(p,"This animal needs a better food!"); end return end
   if not p then return end
   local data=p:FindFirstChild("GameData"); local ls=p:FindFirstChild("leaderstats")
   if not data or not ls then return end
@@ -111,7 +112,7 @@ throw.OnServerEvent:Connect(function(p,index,target)
  if delta.Magnitude>150 then delta=delta.Unit*150 end
  cooldown[p]=os.clock(); ls.Coins.Value-=d.Cost
  local f=part(foodFolder,d.Name,Vector3.new(1.1,1.1,1.1),root.Position+Vector3.new(0,2,0),d.Color,false,Enum.Material.Neon)
- f.Shape=Enum.PartType.Ball; f:SetAttribute("OwnerUserId",p.UserId); f:SetNetworkOwner(nil)
+ f.Shape=Enum.PartType.Ball; f:SetAttribute("OwnerUserId",p.UserId); f:SetAttribute("FoodLevel",idx); f:SetNetworkOwner(nil)
  f.AssemblyLinearVelocity=delta.Unit*power.Value*d.Multiplier+Vector3.new(0,16,0)
  Debris:AddItem(f,7)
 end)
