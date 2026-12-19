@@ -113,7 +113,7 @@ local function buildMap()
   model:SetAttribute("EggName",egg.Name)
   local prompt=Instance.new("ProximityPrompt"); prompt.ActionText="Hatch • "..egg.Cost.." Coins"; prompt.ObjectText=egg.Name
   prompt.HoldDuration=.35; prompt.MaxActivationDistance=12; prompt.Parent=model
-  prompt.Triggered:Connect(function(player) hatchRemote:FireServer(egg.Name) end)
+  prompt.Triggered:Connect(function(player) hatchRemote:FireClient(player,"Prompt",egg.Name) end)
  end
 end
 buildMap()
