@@ -191,7 +191,17 @@ local function spawnAnimal(d,index)
   local data=p:FindFirstChild("GameData"); local ls=p:FindFirstChild("leaderstats")
   if not data or not ls then return end
   local zone=data:FindFirstChild("Zone"..zi)
-  if not zone or not zone.Value then notice:FireClient(p,"Unlock this animal zone first"); return end
+  if not zone then return end
+  if not zone.Value then
+   local power=p:FindFirstChild("ThrowPower")
+   local requiredPower=1+(zi-1)*165
+   if not power or power.Value<requiredPower then
+    notice:FireClient(p,"Need "..requiredPower.." Throw Power to reach "..C.Zones[zi].Name)
+    return
+   end
+   zone.Value=true
+   notice:FireClient(p,"New biome unlocked: "..C.Zones[zi].Name.."!")
+  end
   taken=true; hit:Destroy(); addPet(p,d.Name); ls.Coins.Value+=d.Reward
   local count=data:FindFirstChild("AnimalsTamed"); if count then count.Value+=1 end
   notice:FireClient(p,"Tamed "..d.Name.."! +"..d.Reward.." coins")
