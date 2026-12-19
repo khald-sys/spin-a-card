@@ -1,17 +1,18 @@
 # Throw Food for Animals
 
-A mobile-friendly Roblox prototype inspired by food-throwing animal collection games. This repository contains a Rojo-compatible source project; it is not a compiled `.rbxl` place file.
+Original Roblox starter prototype inspired by animal-feeding collection games.
 
-## Included prototype
-- Generated starter arena and throwing area
-- Food throwing from keyboard or touch UI
-- Animals approach dropped food and can be collected
-- Coins, basic upgrades, and persistent player data
-- Simple responsive HUD
+## Included
+- Starter island, path and throwing platform
+- Four food types with different throw multipliers
+- Five collectible animal types and rarity labels
+- Coins, throw-power upgrades and basic DataStore saving
+- Touch-friendly mobile buttons
 
 ## Build
-1. Install Rojo on a computer.
-2. Run `rojo build default.project.json -o ThrowFoodForAnimals.rbxlx`.
-3. Open the generated `.rbxlx` in Roblox Studio, test, then publish/export as `.rbxl` if Rokori requires the binary format.
+Install Rojo on a computer, then run:
+rojo build default.project.json -o ThrowFoodForAnimals.rbxlx
 
-A `.rbxlx` file is an editable XML place file. This repository does not yet contain a compiled `.rbxl` binary.
+Open the generated place in Roblox Studio, test it, and export or publish from Studio. RBXLX is XML place format; RBXL is binary place format.
+
+This is a playable foundation, not the full planned game. More zones, animal variety, farms, rebirths, events and leaderboards still need implementation. Enable Studio API Services to test saving.
