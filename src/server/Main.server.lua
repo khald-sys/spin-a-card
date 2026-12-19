@@ -62,14 +62,19 @@ local function spawnAnimal(d,index)
  local head=piece("Head",Vector3.new(1.35,1.35,1.25),Vector3.new(0,2.55,-1.05),d.Color,Enum.PartType.Ball)
  local dark=Color3.fromRGB(35,29,30); local cream=Color3.fromRGB(245,224,190)
  local function ball(n,s,o,c) return piece(n,s,o,c,Enum.PartType.Ball) end
- local function limb(n,s,o,c) return piece(n,s,o,c) end
+ local function limb(n,s,o,c) return piece(n,s,o,c,Enum.PartType.Ball) end
  for _,dx in ipairs({-.82,.82}) do for _,dz in ipairs({-.48,.48}) do
   limb("Leg",Vector3.new(.42,.95,.43),Vector3.new(dx,.68,dz),d.Color)
   ball("Paw",Vector3.new(.46,.22,.48),Vector3.new(dx,.2,dz),dark)
  end end
- for _,side in ipairs({-1,1}) do ball("Eye",Vector3.new(.17,.22,.13),Vector3.new(side*.31,2.68,-1.62),dark) end
+ for _,side in ipairs({-1,1}) do
+  ball("Eye",Vector3.new(.19,.24,.14),Vector3.new(side*.31,2.68,-1.64),dark)
+  ball("EyeHighlight",Vector3.new(.065,.075,.045),Vector3.new(side*.34,2.75,-1.735),Color3.new(1,1,1))
+  ball("Cheek",Vector3.new(.25,.15,.09),Vector3.new(side*.48,2.35,-1.61),Color3.fromRGB(245,155,155))
+ end
  ball("Muzzle",Vector3.new(.48,.34,.38),Vector3.new(0,2.27,-1.72),cream)
  ball("Nose",Vector3.new(.18,.13,.14),Vector3.new(0,2.32,-1.94),dark)
+ ball("Belly",Vector3.new(1.75,1.15,.18),Vector3.new(0,1.55,-.84),Color3.fromRGB(245,222,190))
  local species=d.Name:match("%s+([%a]+)$") or d.Name
  if species=="Bunny" or species=="Kangaroo" then
   for _,side in ipairs({-1,1}) do limb("LongEar",Vector3.new(.3,1.25,.25),Vector3.new(side*.43,3.55,-1.02),d.Color) end
@@ -99,6 +104,24 @@ local function spawnAnimal(d,index)
   if species=="Peacock" then for k=1,5 do ball("TailFeather",Vector3.new(.42,.8,.2),Vector3.new((k-3)*.42,2.15,1.55),Color3.fromRGB(40,175,155)) end end
   if species=="Flamingo" then for _,side in ipairs({-1,1}) do limb("LongLeg",Vector3.new(.18,1.6,.18),Vector3.new(side*.42,.45,.15),Color3.fromRGB(235,125,155)) end end
   if species=="Dragon" then for _,side in ipairs({-1,1}) do limb("Horn",Vector3.new(.2,.8,.2),Vector3.new(side*.4,3.35,-1),dark) end end
+ elseif species=="Tiger" or species=="Lion" then
+  for k=1,3 do
+   for _,side in ipairs({-1,1}) do
+    ball("FaceMark",Vector3.new(.10,.30,.08),Vector3.new(side*(.48+k*.10),2.52-(k%2)*.22,-1.58),Color3.fromRGB(65,45,35))
+   end
+  end
+  if species=="Lion" then ball("Mane",Vector3.new(2.05,2.05,.72),Vector3.new(0,2.55,-.72),Color3.fromRGB(185,112,42)) end
+ elseif species=="Frog" then
+  for _,side in ipairs({-1,1}) do
+   ball("EyeBulge",Vector3.new(.48,.48,.42),Vector3.new(side*.48,3.05,-1.08),d.Color)
+   ball("FrogPupil",Vector3.new(.19,.22,.13),Vector3.new(side*.48,3.08,-1.46),dark)
+  end
+ elseif species=="Hedgehog" then
+  for k=1,9 do
+   local a=(k-1)*math.pi/8-math.pi/2
+   local quill=piece("Quill",Vector3.new(.22,.85,.22),Vector3.new(math.sin(a)*.9,2.55+math.cos(a)*.5,.15),Color3.fromRGB(95,75,60),Enum.PartType.Ball)
+   quill.CFrame=CFrame.new(quill.Position)*CFrame.Angles(0,0,a*.55)
+  end
  elseif species=="Crocodile" then
   limb("LongSnout",Vector3.new(.65,.48,1.35),Vector3.new(0,2.2,-1.8),Color3.fromRGB(85,145,75))
   ball("Tail",Vector3.new(.65,.65,2),Vector3.new(0,1.55,1.75),d.Color)
