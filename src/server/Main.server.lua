@@ -47,32 +47,83 @@ local function addPet(p,name)
  local v=Instance.new("StringValue"); v.Name="Pet"..tostring(#pets:GetChildren()+1); v.Value=name; v.Parent=pets
 end
 local function spawnAnimal(d,index)
- local zoneIndex=d.Zone
- local z=C.Zones[zoneIndex]
- local x=(zoneIndex-1)*155-930+math.random(-42,42)
+ local zi=d.Zone
+ local x=(zi-1)*155-930+math.random(-42,42)
  local zz=-100+math.random(-42,42)
- local m=Instance.new("Model"); m.Name=d.Name; m:SetAttribute("AnimalName",d.Name); m:SetAttribute("Reward",d.Reward); m:SetAttribute("Rarity",d.Rarity); m:SetAttribute("FoodLevel",d.FoodLevel)
- local scale=d.Scale
- local body=part(m,"Body",Vector3.new(3.2,2.4,2.5)*scale,Vector3.new(x,1.3*scale,zz),d.Color,true); body.Shape=Enum.PartType.Ball
- local head=part(m,"Head",Vector3.new(1.8,1.8,1.8)*scale,Vector3.new(x,2.5*scale,zz-1.6*scale),d.Color,true); head.Shape=Enum.PartType.Ball
- local eyeColor=Color3.fromRGB(25,25,30)
- for n=-1,1,2 do local eye=part(m,"Eye",Vector3.new(.22,.28,.12)*scale,Vector3.new(x+n*.43*scale,2.65*scale,zz-2.37*scale),eyeColor,true); eye.Shape=Enum.PartType.Ball end
- local tag=Instance.new("BillboardGui"); tag.Name="AnimalInfo"; tag.Size=UDim2.fromOffset(150,38); tag.StudsOffset=Vector3.new(0,2.6*scale,0); tag.AlwaysOnTop=true; tag.Parent=head
- local txt=Instance.new("TextLabel"); txt.Size=UDim2.fromScale(1,1); txt.BackgroundTransparency=1; txt.TextColor3=Color3.new(1,1,1); txt.TextStrokeTransparency=.25; txt.TextScaled=true; txt.Font=Enum.Font.GothamBold; txt.Text=d.Name.." • "..d.Rarity; txt.Parent=tag
+ local sc=d.Scale
+ local m=Instance.new("Model"); m.Name=d.Name
+ m:SetAttribute("AnimalName",d.Name); m:SetAttribute("Reward",d.Reward); m:SetAttribute("Rarity",d.Rarity); m:SetAttribute("FoodLevel",d.FoodLevel)
+ local function piece(n,size,offset,color,shape)
+  local p=part(m,n,size*sc,Vector3.new(x,0,zz)+offset*sc,color,true)
+  if shape then p.Shape=shape end
+  return p
+ end
+ local body=piece("Body",Vector3.new(2.8,1.8,1.7),Vector3.new(0,1.65,0),d.Color,Enum.PartType.Ball)
+ local head=piece("Head",Vector3.new(1.35,1.35,1.25),Vector3.new(0,2.55,-1.05),d.Color,Enum.PartType.Ball)
+ local dark=Color3.fromRGB(35,29,30); local cream=Color3.fromRGB(245,224,190)
+ local function ball(n,s,o,c) return piece(n,s,o,c,Enum.PartType.Ball) end
+ local function limb(n,s,o,c) return piece(n,s,o,c) end
+ for _,dx in ipairs({-.82,.82}) do for _,dz in ipairs({-.48,.48}) do
+  limb("Leg",Vector3.new(.42,.95,.43),Vector3.new(dx,.68,dz),d.Color)
+  ball("Paw",Vector3.new(.46,.22,.48),Vector3.new(dx,.2,dz),dark)
+ end end
+ for _,side in ipairs({-1,1}) do ball("Eye",Vector3.new(.17,.22,.13),Vector3.new(side*.31,2.68,-1.62),dark) end
+ ball("Muzzle",Vector3.new(.48,.34,.38),Vector3.new(0,2.27,-1.72),cream)
+ ball("Nose",Vector3.new(.18,.13,.14),Vector3.new(0,2.32,-1.94),dark)
+ local species=d.Name:match("%s+([%a]+)$") or d.Name
+ if species=="Bunny" or species=="Kangaroo" then
+  for _,side in ipairs({-1,1}) do limb("LongEar",Vector3.new(.3,1.25,.25),Vector3.new(side*.43,3.55,-1.02),d.Color) end
+ elseif species=="Fox" or species=="Wolf" or species=="Cat" then
+  for _,side in ipairs({-1,1}) do limb("PointedEar",Vector3.new(.38,.85,.3),Vector3.new(side*.48,3.35,-1.02),d.Color) end
+  ball("BushyTail",Vector3.new(.8,.8,1.7),Vector3.new(0,1.8,1.35),species=="Fox" and Color3.fromRGB(225,115,40) or d.Color)
+ elseif species=="Bear" or species=="Panda" or species=="Koala" then
+  for _,side in ipairs({-1,1}) do ball("RoundEar",Vector3.new(.58,.58,.3),Vector3.new(side*.65,3.05,-1.02),d.Color) end
+  if species=="Panda" then for _,side in ipairs({-1,1}) do ball("EyePatch",Vector3.new(.34,.48,.16),Vector3.new(side*.31,2.68,-1.7),dark) end end
+ elseif species=="Elephant" then
+  for _,side in ipairs({-1,1}) do ball("BigEar",Vector3.new(1.15,1.35,.28),Vector3.new(side*.82,2.45,-.9),Color3.fromRGB(145,150,155)) end
+  limb("Trunk",Vector3.new(.42,1.35,.48),Vector3.new(0,1.65,-2),Color3.fromRGB(145,150,155))
+ elseif species=="Giraffe" then
+  limb("LongNeck",Vector3.new(.72,2.3,.72),Vector3.new(0,3.25,-.72),Color3.fromRGB(225,175,65))
+  for _,side in ipairs({-1,1}) do limb("Horn",Vector3.new(.18,.7,.18),Vector3.new(side*.38,4.55,-.95),Color3.fromRGB(125,90,45)) end
+  for k=1,5 do ball("Spots",Vector3.new(.32,.32,.12),Vector3.new((k%2==0 and .65 or -.65),1.2+(k%3)*.48,-.78),Color3.fromRGB(135,85,35)) end
+ elseif species=="Deer" or species=="Horse" or species=="Zebra" or species=="Llama" then
+  for _,side in ipairs({-1,1}) do limb("Ear",Vector3.new(.24,.65,.22),Vector3.new(side*.5,3.25,-1),d.Color) end
+  if species=="Deer" then for _,side in ipairs({-1,1}) do limb("Antler",Vector3.new(.16,1.15,.16),Vector3.new(side*.38,3.8,-1),Color3.fromRGB(115,75,40)) end end
+  if species=="Zebra" then for k=1,4 do limb("Stripe",Vector3.new(.12,1.45,.12),Vector3.new(-1+k*.4,1.65,-.1),dark) end end
+ elseif species=="Penguin" then
+  ball("WhiteBelly",Vector3.new(1.75,1.55,.28),Vector3.new(0,1.55,-.82),cream)
+  for _,side in ipairs({-1,1}) do limb("Flipper",Vector3.new(.28,1.35,.62),Vector3.new(side*1.35,1.6,0),dark) end
+  ball("Beak",Vector3.new(.38,.22,.5),Vector3.new(0,2.35,-1.8),Color3.fromRGB(245,160,35))
+ elseif species=="Parrot" or species=="Peacock" or species=="Flamingo" or species=="Owl" or species=="Phoenix" or species=="Dragon" then
+  for _,side in ipairs({-1,1}) do limb("Wing",Vector3.new(.35,1.4,1.25),Vector3.new(side*1.35,2,0),d.Color) end
+  if species=="Peacock" then for k=1,5 do ball("TailFeather",Vector3.new(.42,.8,.2),Vector3.new((k-3)*.42,2.15,1.55),Color3.fromRGB(40,175,155)) end end
+  if species=="Flamingo" then for _,side in ipairs({-1,1}) do limb("LongLeg",Vector3.new(.18,1.6,.18),Vector3.new(side*.42,.45,.15),Color3.fromRGB(235,125,155)) end end
+  if species=="Dragon" then for _,side in ipairs({-1,1}) do limb("Horn",Vector3.new(.2,.8,.2),Vector3.new(side*.4,3.35,-1),dark) end end
+ elseif species=="Crocodile" then
+  limb("LongSnout",Vector3.new(.65,.48,1.35),Vector3.new(0,2.2,-1.8),Color3.fromRGB(85,145,75))
+  ball("Tail",Vector3.new(.65,.65,2),Vector3.new(0,1.55,1.75),d.Color)
+ elseif species=="Unicorn" then
+  limb("Horn",Vector3.new(.2,1.25,.2),Vector3.new(0,3.55,-1.35),Color3.fromRGB(255,220,90))
+  ball("ColorfulMane",Vector3.new(.5,1,.5),Vector3.new(.65,2.65,-.95),Color3.fromRGB(190,105,230))
+ elseif species=="Turtle" then
+  ball("Shell",Vector3.new(2.35,1.15,2),Vector3.new(0,2,.15),Color3.fromRGB(100,85,55))
+ elseif species=="Dolphin" or species=="Otter" or species=="Monkey" or species=="Raccoon" or species=="Sloth" then
+  ball("Tail",Vector3.new(.65,.65,1.5),Vector3.new(0,1.55,1.5),d.Color)
+ end
+ local tag=Instance.new("BillboardGui"); tag.Name="AnimalInfo"; tag.Size=UDim2.fromOffset(165,42); tag.StudsOffset=Vector3.new(0,4.8*sc,0); tag.AlwaysOnTop=true; tag.Parent=head
+ local txt=Instance.new("TextLabel"); txt.Size=UDim2.fromScale(1,1); txt.BackgroundTransparency=1; txt.TextColor3=Color3.new(1,1,1); txt.TextStrokeTransparency=.2; txt.TextScaled=true; txt.Font=Enum.Font.GothamBold; txt.Text=d.Name.." • "..d.Rarity; txt.Parent=tag
  m.PrimaryPart=body; m.Parent=animalsFolder
  local taken=false
  body.Touched:Connect(function(hit)
   if taken or not hit or not hit:IsDescendantOf(foodFolder) then return end
   local ownerId=hit:GetAttribute("OwnerUserId"); local p=ownerId and Players:GetPlayerByUserId(ownerId)
-  if (hit:GetAttribute("FoodLevel") or 1)<d.FoodLevel then if p then notice:FireClient(p,"This animal needs a better food!"); end return end
+  if (hit:GetAttribute("FoodLevel") or 1)<d.FoodLevel then if p then notice:FireClient(p,"This animal needs a better food!") end return end
   if not p then return end
   local data=p:FindFirstChild("GameData"); local ls=p:FindFirstChild("leaderstats")
   if not data or not ls then return end
-  local zone=data:FindFirstChild("Zone"..zoneIndex)
+  local zone=data:FindFirstChild("Zone"..zi)
   if not zone or not zone.Value then notice:FireClient(p,"Unlock this animal zone first"); return end
-  taken=true; hit:Destroy()
-  addPet(p,d.Name)
-  ls.Coins.Value+=d.Reward
+  taken=true; hit:Destroy(); addPet(p,d.Name); ls.Coins.Value+=d.Reward
   local count=data:FindFirstChild("AnimalsTamed"); if count then count.Value+=1 end
   notice:FireClient(p,"Tamed "..d.Name.."! +"..d.Reward.." coins")
   local effect=part(workspace,"TameEffect",Vector3.new(1,1,1),body.Position,Color3.fromRGB(255,220,90),true,Enum.Material.Neon); effect.Shape=Enum.PartType.Ball
