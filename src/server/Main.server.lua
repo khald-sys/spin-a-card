@@ -26,15 +26,18 @@ local function makeMap()
   local sign=part(model,"Sign",Vector3.new(22,12,1),Vector3.new(x,7,-158),Color3.fromRGB(40,50,65),true)
   local sg=Instance.new("SurfaceGui"); sg.Face=Enum.NormalId.Front; sg.Parent=sign
   local label=Instance.new("TextLabel"); label.Size=UDim2.fromScale(1,1); label.BackgroundTransparency=1; label.TextColor3=Color3.new(1,1,1); label.TextScaled=true; label.Font=Enum.Font.GothamBold; label.Text=z.Name.."\n"..(z.Cost==0 and "FREE" or (tostring(z.Cost).." coins")); label.Parent=sg
-  local prompt=Instance.new("ProximityPrompt"); prompt.ActionText="Unlock zone"; prompt.ObjectText=z.Name; prompt.HoldDuration=.4; prompt.Parent=ground
+  local portal=part(workspace,"Portal_"..i,Vector3.new(9,1,9),Vector3.new(((i-1)%5-2)*18,1,22+math.floor((i-1)/5)*15),z.Color,true,Enum.Material.Neon)
+  local prompt=Instance.new("ProximityPrompt"); prompt.ActionText="Travel / Unlock"; prompt.ObjectText=z.Name; prompt.HoldDuration=.4; prompt.Parent=portal
   prompt.Triggered:Connect(function(p)
    local data=p:FindFirstChild("GameData"); local ls=p:FindFirstChild("leaderstats"); if not data or not ls then return end
    local unlocked=data:FindFirstChild("Zone"..i)
-   if unlocked and unlocked.Value then notice:FireClient(p,z.Name.." already unlocked"); return end
-   if i>1 then local prev=data:FindFirstChild("Zone"..(i-1)); if not prev or not prev.Value then notice:FireClient(p,"Unlock the previous zone first"); return end end
-   if ls.Coins.Value<z.Cost then notice:FireClient(p,"You need "..z.Cost.." coins"); return end
-   ls.Coins.Value-=z.Cost; if unlocked then unlocked.Value=true end
-   notice:FireClient(p,"Unlocked "..z.Name.."!")
+   if not unlocked then return end
+   if not unlocked.Value then
+    if i>1 then local prev=data:FindFirstChild("Zone"..(i-1)); if not prev or not prev.Value then notice:FireClient(p,"Unlock the previous zone first"); return end end
+    if ls.Coins.Value<z.Cost then notice:FireClient(p,"You need "..z.Cost.." coins"); return end
+    ls.Coins.Value-=z.Cost; unlocked.Value=true; notice:FireClient(p,"Unlocked "..z.Name.."!")
+   end
+   local char=p.Character; local root=char and char:FindFirstChild("HumanoidRootPart"); if root then root.CFrame=CFrame.new(ground.Position+Vector3.new(0,5,0)) end
   end)
  end
 end
